@@ -264,7 +264,3 @@ uv run ruff format --check .
 ```bash
 uv run ruff format .
 ```
-
-## 免责声明
-
-本项目仅用于个人学习、量化研究和技术交流

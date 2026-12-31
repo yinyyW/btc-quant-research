@@ -526,7 +526,7 @@ report_path
 | `available_time` | 数据在现实中可被策略或研究流程使用的时间 |
 | `recorded_time` | 本系统采集或记录该数据的时间 |
 
-`event_time` 不等于 `available_time`。回测、因子分析和 ML Dataset Builder 必须遵循当时可用的数据，不能使用后来才发布或修订的数据。
+`event_time` 与 `available_time` 是不同概念，不能互相替代；对原子结算事件二者可以相同（例如 Funding 在 `funding_time` 结算并可用）。对于 K线，事件时间取区间开始时刻 `open_time`，完整 K线只有在 `close_time` 之后才可用。回测、因子分析和 ML Dataset Builder 必须遵循当时可用的数据，不能使用后来才发布或修订的数据。
 
 对于 K 线，应明确时间戳表示开盘时刻还是收盘时刻，并统一定义 Bar 的区间边界。
 

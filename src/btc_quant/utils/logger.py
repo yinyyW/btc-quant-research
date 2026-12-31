@@ -1,10 +1,11 @@
 import sys
+from pathlib import Path
 
 from loguru import logger
 
 
-def setup_logger(level: str = "INFO") -> None:
-    """Configure application logging."""
+def setup_logger(level: str = "INFO", log_dir: str | Path = "logs") -> None:
+    """Configure console and rotating-file application logging."""
     logger.remove()
 
     logger.add(
@@ -18,7 +19,7 @@ def setup_logger(level: str = "INFO") -> None:
     )
 
     logger.add(
-        "logs/app_{time:YYYY-MM-DD}.log",
+        Path(log_dir) / "app_{time:YYYY-MM-DD}.log",
         rotation="00:00",
         retention="14 days",
         level=level,

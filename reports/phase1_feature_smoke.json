@@ -1,0 +1,206 @@
+{
+  "status": "passed",
+  "generated_at": "2026-12-31T11:09:56.315261Z",
+  "input": {
+    "dataset_id": "binance.usdm_perpetual.bars.BTCUSDT.1h",
+    "data_version": "5654e8f7558cb289",
+    "schema_version": "1.1",
+    "row_count": 744,
+    "start_event_time": "2025-01-01T00:00:00Z",
+    "end_event_time": "2025-01-31T23:00:00Z",
+    "validation_status": "passed",
+    "validation_errors": 0,
+    "validation_warnings": 0,
+    "reloaded_validation_status": "passed"
+  },
+  "features": {
+    "feature_version": "phase1-smoke-v1",
+    "feature_names": [
+      "return_1",
+      "log_return_1",
+      "sma_20",
+      "atr_14"
+    ],
+    "sma_window": 20,
+    "atr_window": 14,
+    "row_count": 2976,
+    "recorded_time": "2026-12-31T11:09:55.739088Z",
+    "per_feature": {
+      "return_1": {
+        "warmup_rows": 1,
+        "valid_rows": 743,
+        "first_valid_event_time": "2025-01-01T01:00:00Z",
+        "first_valid_available_time": "2025-01-01T02:00:00Z",
+        "first_valid_value": -0.008219270990085237,
+        "last_valid_value": 0.0016318879515209161
+      },
+      "log_return_1": {
+        "warmup_rows": 1,
+        "valid_rows": 743,
+        "first_valid_event_time": "2025-01-01T01:00:00Z",
+        "first_valid_available_time": "2025-01-01T02:00:00Z",
+        "first_valid_value": -0.00825323543457321,
+        "last_valid_value": 0.0016305578692113422
+      },
+      "sma_20": {
+        "warmup_rows": 19,
+        "valid_rows": 725,
+        "first_valid_event_time": "2025-01-01T19:00:00Z",
+        "first_valid_available_time": "2025-01-01T20:00:00Z",
+        "first_valid_value": 93875.10500000001,
+        "last_valid_value": 103797.06999999999
+      },
+      "atr_14": {
+        "warmup_rows": 14,
+        "valid_rows": 730,
+        "first_valid_event_time": "2025-01-01T14:00:00Z",
+        "first_valid_available_time": "2025-01-01T15:00:00Z",
+        "first_valid_value": 471.7428571428536,
+        "last_valid_value": 735.7436736173916
+      }
+    },
+    "parameters": {
+      "return_1": {
+        "price": "close",
+        "window": 1,
+        "method": "simple_return"
+      },
+      "log_return_1": {
+        "price": "close",
+        "window": 1,
+        "method": "log_return"
+      },
+      "sma_20": {
+        "price": "close",
+        "window": 20,
+        "min_periods": 20,
+        "method": "simple_moving_average"
+      },
+      "atr_14": {
+        "high": "high",
+        "low": "low",
+        "close": "close",
+        "window": 14,
+        "min_periods": 14,
+        "method": "wilder_atr",
+        "true_range": "max(high-low, abs(high-prev_close), abs(low-prev_close)) for t>=1",
+        "first_true_range": "undefined (previous close required)",
+        "seed": "simple_mean_of_TR_1..TR_n"
+      }
+    }
+  },
+  "formulas": {
+    "return_1": "close_t / close_{t-1} - 1",
+    "log_return_1": "ln(close_t / close_{t-1})",
+    "sma_n": "mean(close over the trailing n bars)",
+    "atr_n": "Wilder ATR (TA-Lib convention): TR_t = max(high-low, |high-prev_close|, |low-prev_close|) for t >= 1; ATR_n = mean(TR_1..TR_n); ATR_t = ((n-1)*ATR_{t-1} + TR_t) / n for t > n; first valid at bar index n, warm-up n rows"
+  },
+  "checks": {
+    "reference_case": {
+      "passed": true,
+      "bars": 4,
+      "sma_window": 3,
+      "atr_window": 3,
+      "first_valid_values": {
+        "return_1": 0.1111111111111111,
+        "log_return_1": 0.10536051565782635,
+        "sma_3": 10.0,
+        "atr_3": 2.6666666666666665
+      }
+    },
+    "formula_values": {
+      "return_1": {
+        "passed": true,
+        "max_abs_diff": 0.0
+      },
+      "log_return_1": {
+        "passed": true,
+        "max_abs_diff": 0.0
+      },
+      "sma_20": {
+        "passed": true,
+        "max_abs_diff": 0.0
+      },
+      "atr_14": {
+        "passed": true,
+        "max_abs_diff": 0.0
+      }
+    },
+    "warmup": {
+      "passed": true,
+      "expected_warmup_rows": {
+        "return_1": 1,
+        "log_return_1": 1,
+        "sma_20": 19,
+        "atr_14": 14
+      }
+    },
+    "availability": {
+      "passed": true,
+      "per_feature": {
+        "return_1": {
+          "rows": 744,
+          "valid_rows_checked": 743,
+          "earlier_than_input_rows": 0,
+          "earlier_than_current_bar_rows": 0,
+          "later_than_input_rows": 0
+        },
+        "log_return_1": {
+          "rows": 744,
+          "valid_rows_checked": 743,
+          "earlier_than_input_rows": 0,
+          "earlier_than_current_bar_rows": 0,
+          "later_than_input_rows": 0
+        },
+        "sma_20": {
+          "rows": 744,
+          "valid_rows_checked": 725,
+          "earlier_than_input_rows": 0,
+          "earlier_than_current_bar_rows": 0,
+          "later_than_input_rows": 0
+        },
+        "atr_14": {
+          "rows": 744,
+          "valid_rows_checked": 730,
+          "earlier_than_input_rows": 0,
+          "earlier_than_current_bar_rows": 0,
+          "later_than_input_rows": 0
+        }
+      },
+      "negative_probe": {
+        "passed": true,
+        "detected_rows": 1,
+        "corrupted_feature": "return_1"
+      }
+    },
+    "feature_time_mapping": {
+      "passed": true,
+      "unique_timestamps": 744,
+      "row_count": 2976,
+      "recorded_time_ge_available_time": true
+    },
+    "no_lookahead": {
+      "passed": true,
+      "cutoff_index": 372,
+      "cutoff_event_time": "2025-01-16T12:00:00Z",
+      "rows_compared": 1492
+    },
+    "persistence": {
+      "passed": true,
+      "rows": 2976,
+      "columns": 10,
+      "bytes": 52065,
+      "duckdb_row_count": 2976,
+      "path": "data/research/features/phase1_smoke/BTCUSDT_1h_features.parquet"
+    },
+    "recomputation": {
+      "passed": true,
+      "columns_compared": 9,
+      "recorded_time_ignored": true
+    }
+  },
+  "artifacts": {
+    "features_path": "data/research/features/phase1_smoke/BTCUSDT_1h_features.parquet",
+    "report_path": "reports/phase1_feature_smoke.json"
+  }
+}

@@ -35,3 +35,4 @@ Thumbs.db
 
 # agent
 .dsh-acl-reports
+.tmp-test-*

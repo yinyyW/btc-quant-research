@@ -1,0 +1,33 @@
+{
+  "checksum": "5654e8f7558cb289720b0830828c37590d24638733b6af9a9edbf4cba759ae5c",
+  "created_at": "2026-12-30T10:11:02.014765Z",
+  "data_version": "5654e8f7558cb289",
+  "dataset_id": "binance.usdm_perpetual.bars.BTCUSDT.1h",
+  "dataset_type": "bars",
+  "end_time": "2025-01-31T23:00:00Z",
+  "file_paths": [
+    "processed/binance/usdm_perpetual/bars/BTCUSDT/1h/data.parquet"
+  ],
+  "frequency": "1h",
+  "market_type": "usdm_perpetual",
+  "raw_file_paths": [
+    "raw/binance/usdm_perpetual/bars/BTCUSDT/1h/20261230T101100Z-b3f30c64/part-0000.parquet"
+  ],
+  "record_count": 744,
+  "schema_version": "1.1",
+  "session_ids": [
+    "20261230T101100Z-b3f30c64"
+  ],
+  "source": "binance_usdm_futures_rest",
+  "source_endpoints": [
+    "/fapi/v1/klines"
+  ],
+  "start_time": "2025-01-01T00:00:00Z",
+  "symbol": "BTCUSDT",
+  "updated_at": "2026-12-30T10:38:30.747244Z",
+  "validation_errors": 0,
+  "validation_report_path": "metadata/validation/binance.usdm_perpetual.bars.BTCUSDT.1h.json",
+  "validation_status": "passed",
+  "validation_warnings": 0,
+  "venue": "binance"
+}

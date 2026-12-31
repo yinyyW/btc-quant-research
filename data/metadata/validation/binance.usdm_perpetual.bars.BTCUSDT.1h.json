@@ -1,0 +1,24 @@
+{
+  "checked_at": "2026-12-30T10:38:30.734221Z",
+  "dataset_id": "binance.usdm_perpetual.bars.BTCUSDT.1h",
+  "dataset_type": "bars",
+  "end_time": "2025-01-31T23:00:00Z",
+  "errors": [],
+  "record_count": 744,
+  "schema_version": "1.1",
+  "start_time": "2025-01-01T00:00:00Z",
+  "stats": {
+    "end_time": "2025-01-31T23:00:00Z",
+    "expected_count": 744,
+    "max_abs_return": 0.051049495700678404,
+    "missing_count": 0,
+    "price_max": 110000.0,
+    "price_min": 88909.0,
+    "record_count": 744,
+    "start_time": "2025-01-01T00:00:00Z",
+    "volume_max": 114317.327,
+    "volume_median": 5570.539500000001
+  },
+  "status": "passed",
+  "warnings": []
+}

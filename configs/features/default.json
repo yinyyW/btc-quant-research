@@ -1,0 +1,20 @@
+{
+  "feature_set_version": "1.0.0",
+  "features": [
+    {"algorithm": "return", "parameters": {"window": 1}},
+    {"algorithm": "log_return", "parameters": {"window": 1}},
+    {"algorithm": "sma", "parameters": {"window": 20}},
+    {"algorithm": "ema", "parameters": {"window": 20}},
+    {"algorithm": "atr", "parameters": {"window": 14}},
+    {"algorithm": "atr_pct", "parameters": {"window": 14}},
+    {"algorithm": "hv", "parameters": {"window": 24}},
+    {"algorithm": "momentum", "parameters": {"window": 20}},
+    {"algorithm": "roc", "parameters": {"window": 20}},
+    {"algorithm": "rsi", "parameters": {"window": 14}},
+    {"algorithm": "adx", "parameters": {"window": 14}},
+    {"algorithm": "rolling_high", "parameters": {"window": 20}},
+    {"algorithm": "rolling_low", "parameters": {"window": 20}},
+    {"algorithm": "volume_change", "parameters": {"window": 20}},
+    {"algorithm": "volume_ma", "parameters": {"window": 20}}
+  ]
+}

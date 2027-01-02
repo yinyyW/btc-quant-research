@@ -4,12 +4,14 @@ import typer
 
 from btc_quant.data.cli import CliContext, data_app
 from btc_quant.data.settings import DataSettings
+from btc_quant.features.cli import features_app
 
 app = typer.Typer(
     name="btc-quant",
     help="BTC Quantitative Research Platform",
 )
 app.add_typer(data_app, name="data")
+app.add_typer(features_app, name="features")
 
 
 @app.callback()

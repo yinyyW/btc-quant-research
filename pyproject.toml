@@ -54,6 +54,7 @@ select = ["E", "F", "I", "UP", "B"]
 # Typer declares options through function calls in parameter defaults.
 "src/btc_quant/cli.py" = ["B008"]
 "src/btc_quant/data/cli.py" = ["B008"]
+"src/btc_quant/features/cli.py" = ["B008"]
 
 [tool.mypy]
 python_version = "3.12"

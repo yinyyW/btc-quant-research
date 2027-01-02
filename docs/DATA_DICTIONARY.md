@@ -518,9 +518,11 @@ Feature 不直接等同于交易信号。
 | atr_pct_n        | ATR 相对价格比例     |
 | hv_n             | N周期历史波动率      |
 | momentum_n       | N周期动量            |
+| roc_n            | N周期变化率          |
 | rsi_n            | RSI                  |
 | adx_n            | ADX                  |
 | volume_change_n  | 成交量变化           |
+| volume_ma_n      | N周期成交量均值      |
 | oi_change_n      | 持仓量变化           |
 | funding_zscore_n | Funding 滚动 Z-score |
 | rolling_high_n   | N周期滚动最高价      |
@@ -534,7 +536,7 @@ Feature 必须记录计算参数、输入数据版本和可用时间。
 
 ### 5.3 Initial Feature Calculation Baseline
 
-Phase 2 开发前的端到端冒烟验证（`scripts/phase1_feature_smoke.py`）使用以下基线定义。后续 Feature Engine 应保持这些定义，或在 `feature_version` 中明确记录变更。
+Phase 2 开发前的端到端冒烟验证（`scripts/phase1_feature_smoke.py`）使用以下基线定义。Phase 2 第一批 Feature Engine（§5.4）沿用这些定义，并在 `feature_version` 中记录算法版本。
 
 设 bar 按时间递增编号为 0, 1, 2, ...；`close_t` 为第 t 根 bar 的收盘价。
 
@@ -563,6 +565,42 @@ ATR_t = ((n - 1) * ATR_{t-1} + TR_t) / n  for t > n
 - `recorded_time`：特征计算/记录时间。
 - warm-up 行在本冒烟输出中保留为 NaN，不做前向填充，统一保存为 long-format 行；不伪造特征值。
 - `parameters` 与 `input_datasets` 在本冒烟输出中以 JSON 字符串存储；`input_datasets` 至少包含 `dataset_id`、`data_version` 和 `schema_version`。
+
+### 5.4 Phase 2 First-Batch Feature Engine
+
+Phase 2 第一批实现的是基于 Processed K 线的技术特征，`feature_set_version = 1.0.0`，每个算法的初始版本为 `1.0.0`。这 15 个特征由 `configs/features/default.json` 配置，参数 `window` 可配置。
+
+| Feature | 计算定义 | 首个有效 bar | 关键约定 |
+| --- | --- | --- | --- |
+| `return_n` | `close_t / close_{t-n} - 1` | `t = n` | 简单收益率 |
+| `log_return_n` | `ln(close_t / close_{t-n})` | `t = n` | 对数收益率 |
+| `sma_n` | 最近 n 根 bar 收盘价均值 | `t = n - 1` | `min_periods = n` |
+| `ema_n` | SMA 种子后按 `alpha = 2/(n+1)` 递归 | `t = n - 1` | 与 TA-Lib 默认 SMA 种子一致 |
+| `atr_n` | Wilder ATR，见 §5.3 | `t = n` | `TR_0` 未定义 |
+| `atr_pct_n` | `atr_n / close_t` | `t = n` | 小数比例，不是百分数 |
+| `hv_n` | `std(log returns over n, ddof=1) * sqrt(annualization)` | `t = n` | 年化因子 `365*24*60*60 / frequency_seconds`；`1M` 为 12 |
+| `momentum_n` | `close_t - close_{t-n}` | `t = n` | 价格差 |
+| `roc_n` | `(close_t / close_{t-n} - 1) * 100` | `t = n` | 百分数 |
+| `rsi_n` | Wilder RSI，首均值使用前 n 个涨跌幅 | `t = n` | 分母为 0 时取 50 |
+| `adx_n` | Wilder ADX，TR/DM 平滑后对 DX 再平滑 | `t = 2n - 1` | 与 TA-Lib 的 `2*period - 1` lookback 一致 |
+| `rolling_high_n` | `max(high over n bars)` | `t = n - 1` | `min_periods = n` |
+| `rolling_low_n` | `min(low over n bars)` | `t = n - 1` | `min_periods = n` |
+| `volume_change_n` | `volume_t / volume_{t-n} - 1` | `t = n` | 前值为 0 时结果为 NaN |
+| `volume_ma_n` | `mean(volume over n bars)` | `t = n - 1` | `min_periods = n` |
+
+默认配置使用 `window`：收益率 1、SMA/EMA 20、ATR/ATR% 14、HV 24、momentum/ROC 20、RSI/ADX 14、rolling high/low 20、volume change/MA 20。
+
+存储与版本：
+
+- Feature Parquet：`data/research/features/<symbol>/<frequency>/<feature_set_version>/features.parquet`，Schema 见 §5.1。
+- 元信息：同目录 `metadata.json`，记录 `feature_set_version`、`feature_names`、`feature_versions`、每个特征的 `parameters`、输入数据集版本、记录数、时间范围、`checksum`、创建/更新时间与文件路径。
+- Feature 行的 `feature_version` 是算法版本；`parameters` 是完整 JSON 参数；`input_datasets` 包含输入 `dataset_id`、`data_version`、`schema_version`。
+- warm-up 行保留为 NaN，不做前向填充。长表行数为 bar 数 × 特征数。
+- `event_time` 等于输入 bar 的 `event_time`；`available_time` 等于所有已使用输入 bar 的最大 `available_time`。使用 `as_of` 时，输入查询只读取 `available_time <= as_of` 的 bar。
+- Feature 查询的 `start` / `end` 按 `event_time` 过滤；`as_of` 强制 `available_time <= as_of`。与数据层相同，`start` / `end` 不是决策时点。
+- 当前 `Feature Schema Version = 1.0`。`feature_set_version` 与实际计算参数用于确定派生结果版本。
+
+Phase 2 第一批尚未包含 Funding、Basis 与 OI 衍生特征；它们需要对应的额外输入数据集，应在后续批次中接入，不能在没有输入数据时伪造结果。
 
 ---
 

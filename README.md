@@ -197,6 +197,49 @@ uv run btc-quant data rebuild \
 
 该命令不会访问网络，也不会修改 Raw；重建后会重新计算 `data_version` / `checksum` 并执行校验。若数据集的 `schema_version` 与当前代码不匹配，`data download` 会要求先执行重建，避免新旧字段语义混合。
 
+### 8. 计算与查询特征（Phase 2）
+
+第一批特征从 Processed K 线计算，使用默认配置：
+
+```bash
+uv run btc-quant features calculate \
+    --symbol BTCUSDT \
+    --frequency 1h
+```
+
+默认配置为 `configs/features/default.json`，当前第一批包含 15 个技术特征：
+
+```text
+return_1, log_return_1, sma_20, ema_20, atr_14, atr_pct_14,
+hv_24, momentum_20, roc_20, rsi_14, adx_14,
+rolling_high_20, rolling_low_20, volume_change_20, volume_ma_20
+```
+
+计算输出到：
+
+```text
+data/research/features/<symbol>/<frequency>/<feature_set_version>/
+├── features.parquet
+└── metadata.json
+```
+
+查看已注册算法、特征元信息和查询特征：
+
+```bash
+uv run btc-quant features list
+uv run btc-quant features inspect --symbol BTCUSDT --frequency 1h
+uv run btc-quant features query \
+    --symbol BTCUSDT \
+    --frequency 1h \
+    --feature return_1 \
+    --feature sma_20 \
+    --limit 20
+```
+
+使用 `--as-of` 时只允许 `available_time <= as_of` 的输入 bar 参与计算；`--start` / `--end` 只过滤输出特征的 `event_time`，计算仍使用更早的已存历史完成 warm-up。特征行同时保存完整参数 JSON、算法版本 `feature_version`、输入数据集版本与可用时间。Funding、Basis、OI 等衍生特征依赖额外输入数据集，尚未包含在这一批中。
+
+更完整的公式、warm-up、版本与存储约定见 [DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md) 的 5.4 节。
+
 ### 数据目录与时间语义
 
 默认数据目录为 `./data`，可通过 `--data-dir` 或环境变量 `BTC_QUANT_DATA_DIR` 修改：
@@ -205,9 +248,12 @@ uv run btc-quant data rebuild \
 data/
 ├── raw/binance/usdm_perpetual/<dataset_type>/<symbol>/<frequency>/<session_id>/part-*.parquet
 ├── processed/binance/usdm_perpetual/<dataset_type>/<symbol>/<frequency>/data.parquet
-└── metadata/
-    ├── <dataset_id>.json
-    └── validation/<dataset_id>.json
+├── metadata/
+│   ├── <dataset_id>.json
+│   └── validation/<dataset_id>.json
+└── research/features/<symbol>/<frequency>/<feature_set_version>/
+    ├── features.parquet
+    └── metadata.json
 ```
 
 关键约定：
@@ -231,6 +277,12 @@ uv run pytest
 ```
 
 测试使用 `httpx.MockTransport` 模拟 Binance API，并在临时目录中创建独立的数据根，不访问真实网络，也不会修改 `data/` 下已有的用户数据。
+
+Phase 2 特征集成测试使用固定合成 Processed 数据与临时目录，验证第一批特征计算、参数/版本、warm-up、可用时间、截断重算、Parquet 读写、DuckDB 查询、结果复现和 CLI 完整流程：
+
+```bash
+uv run pytest tests/features
+```
 
 ### 端到端特征冒烟验证
 
